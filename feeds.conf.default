@@ -1,7 +1,7 @@
 src-git openmanet https://github.com/ghostnet-labs/packages.git^871dd5ab8616d5098a8d38da52a9e35ae4271217
 src-git morse https://github.com/MorseMicro/morse-feed.git^fc332b01aa2df952e057efe73763de3ff71cb3b0
 src-git gateworks https://github.com/Gateworks/gw-openwrt-packages.git^d1d23cd0059fbee84e8d5087b47d93213d8be587
-src-git packages https://github.com/openwrt/packages.git^2bda86e20fbc4db787d2f1b2e0679c2dd545ac21
+src-git packages https://github.com/openwrt/packages.git^d2926aa69a0e68ad5c08bfec08f8d12f0291b36c
 src-git luci https://github.com/OpenMANET/luci.git^53e65158f7075109d140f8943b4a1f0eb6d84339
-src-git routing https://github.com/openwrt/routing.git^00619bc7bc60d8b67ecc490121e45298b122cd6e
+src-git routing https://github.com/openwrt/routing.git^bf42dc68ac85371b348b2ddc46f34bfa5f81239c
 src-git telephony https://github.com/openwrt/telephony.git^695f4f4a733dfaf10922d24bf9dbdfd509b8a6d4

@@ -15,6 +15,7 @@ tree was last synced to. It is the merge base for the next sync.
 
 | Import | Upstream commit | Revision | Kernel | mac80211 |
 | -- | -- | -- | -- | -- |
+| 2026-12-30 | `7591ac6284` (openwrt-24.10 head, 2026-12-16) | r29327-7591ac6284 | 6.6.163 | 6.12.96 |
 | 2026-11-03 | `34fa4b1af5` (openwrt-24.10 head, 2026-10-29) | r29306-34fa4b1af5 | 6.6.159 | 6.12.96 |
 
 The `version` and `version.date` files hold that revision and its commit time,
@@ -71,6 +72,18 @@ does not get rebuilt.
 
    A patch that no longer applies because upstream already contains it gets
    deleted, with the upstream commit or version named in the PR.
+
+## 2026-12-30 import notes
+
+- Conflicts: `include/version.mk` (keep 24.10.8, still the newest point
+  release), `package/network/utils/iwinfo/Makefile` (keep the Morse source) and
+  `feeds.conf.default` (keep our pinned feeds, bump `packages` and `routing`;
+  `telephony` was current).
+- The new `openwrt/packages` pin has collectd 5.12.3. Our board patches for it
+  no longer touch `PKG_RELEASE`, so they apply to either version.
+- Patch checks: kernel patches apply on all 36 targets, mac80211 (228 patches),
+  hostapd, mt76, netifd, uhttpd and every board patch apply cleanly. The Pi
+  device trees build, and `scripts/tests` pass.
 
 ## 2026-11-03 import notes
 
