@@ -1,14 +1,3 @@
---- a/feeds/packages/utils/collectd/Makefile
-+++ b/feeds/packages/utils/collectd/Makefile
-@@ -9,7 +9,7 @@
- 
- PKG_NAME:=collectd
- PKG_VERSION:=5.12.0
--PKG_RELEASE:=54
-+PKG_RELEASE:=55
- 
- PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
- PKG_SOURCE_URL:=https://collectd.org/files/ \
 --- /dev/null
 +++ b/feeds/packages/utils/collectd/patches/952-share-legacy-librrd-lock.patch
 @@ -0,0 +1,81 @@
