@@ -20,6 +20,17 @@ A MANET (Mobile Ad-Hoc Network) is a self-forming wireless mesh where each node 
 | Gateworks Venice  | ✅ Tested | N/A               |                              |
 | Protectli VP2430 (x86_64) | 🧪 Build only | N/A (M.2 E-key slot) | Bench node, not boot-tested; see boards/x86-64 |
 
+### Raspberry Pi first-boot setup
+
+For Wi-Fi setup on a fresh Raspberry Pi 3/Zero 2 W or Pi 4/CM4 image,
+disconnect Ethernet before booting so the Pi supplies the client’s DHCP lease. Join
+`OpenMANETSetup` with the password `Password1`, then open
+[LuCI](http://10.41.254.1) to configure the node over Wi-Fi. This requires
+onboard Wi-Fi and excludes the Raven image. Change the setup Wi-Fi password
+or disable the access point if you configure the node manually. Applying the
+HaLow or Mesh wizard settings removes `OpenMANETSetup` and disconnects
+clients using it.
+
 ### HaLow
 
 | Device              | Status    | Interface  | MM Chipset | Notes                                     |
