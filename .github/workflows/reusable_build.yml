@@ -104,7 +104,9 @@ jobs:
       - name: Determine base branch tag
         id: determine_base_branch
         run: |
-          BASE_BRANCH=main
+          # Our branches are OpenWrt 24.10 whatever they are called, so main's
+          # tools and compiler are never the right ones.
+          BASE_BRANCH=openwrt-24.10
           if [ -n "${{ github.base_ref }}" ]; then
             if echo "${{ github.base_ref }}" | grep -q -E '^openwrt-[0-9][0-9]\.[0-9][0-9]$'; then
               BASE_BRANCH="${{ github.base_ref }}"
@@ -125,7 +127,7 @@ jobs:
           echo "base_branch=$BASE_BRANCH" >> $GITHUB_OUTPUT
 
       # Per branch tools container tag
-      # By default stick to latest
+      # By default stick to 24.10
       # For official test targetting openwrt stable branch
       # Get the branch or parse the tag and push dedicated tools containers
       # For local test to use the correct container for stable release testing
@@ -330,7 +332,9 @@ jobs:
         if: inputs.build_toolchain == false
         working-directory: openwrt
         run: |
-          TOOLCHAIN_PATH=snapshots
+          # The release this tree is (include/version.mk). Unlike snapshots, its
+          # files are never replaced while they are being downloaded.
+          TOOLCHAIN_PATH=releases/24.10.8
 
           if [ -n "${{ github.base_ref }}" ]; then
             if echo "${{ github.base_ref }}" | grep -q -E '^openwrt-[0-9][0-9]\.[0-9][0-9]$'; then
