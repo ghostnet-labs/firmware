@@ -141,7 +141,9 @@ jobs:
           CONTAINER_TAG=${{ env.CONTAINER_TAG }}
 
           if [ "$CONTAINER_NAME" = "toolchain" ]; then
-            GHCR_TOKEN=$(echo ${{ secrets.GITHUB_TOKEN }} | base64)
+            # A public token: base64 breaks GitHub's own, long one into lines, and
+            # with that header no container was ever found.
+            GHCR_TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:${{ steps.lower_owner.outputs.owner_lc }}/${{ inputs.container_name }}:pull" | grep -o '"token":"[^"]*' | cut -d '"' -f 4)
             GHCR_HEADER="Authorization: Bearer ${GHCR_TOKEN}"
             GHCR_MANIFEST_LINK=https://ghcr.io/v2/${{ steps.lower_owner.outputs.owner_lc }}/${{ inputs.container_name }}/manifests/${{ inputs.target }}-${{ inputs.subtarget }}-"$CONTAINER_TAG"
             # Check if container exist
