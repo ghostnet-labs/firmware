@@ -235,8 +235,10 @@ jobs:
           fi
           touch "$cache_root/.used"
           # Source archives are versioned by name, so one shared folder serves
-          # every board. Drop archives no build has read for 30 days.
-          find "$cache_root/dl" -type f -atime +30 -delete || true
+          # every board. Drop archives no build has read for 30 days, but no
+          # Go modules: Go trusts a module's folder even when its files are
+          # gone, and then no Go package builds.
+          find "$cache_root/dl" -type f -atime +30 -not -path '*/go-mod-cache/*' -delete || true
           rm -rf dl
           ln -s "$cache_root/dl" dl
           echo "OPENWRT_CI_CACHE=$cache_root" >> "$GITHUB_ENV"
