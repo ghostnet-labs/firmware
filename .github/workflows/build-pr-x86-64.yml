@@ -38,7 +38,6 @@ jobs:
     permissions:
       actions: read
     outputs:
-      mac: ${{ steps.pick.outputs.mac }}
       arc: ${{ steps.pick.outputs.arc }}
       build: ${{ steps.pick.outputs.build }}
     steps:
@@ -54,7 +53,7 @@ jobs:
     name: Check hold label (${{ github.workflow }})
     needs: studio
     if: ${{ !cancelled() }}
-    runs-on: ${{ github.event.pull_request.head.repo.full_name == github.repository && needs.studio.outputs.mac != 'false' && fromJSON('["self-hosted", "macOS", "ARM64"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.studio.outputs.arc != 'false' && 'ghostnet-linux-arm64' || 'ubuntu-24.04' }}
     timeout-minutes: 5
     outputs:
       held: ${{ steps.check.outputs.held }}
@@ -82,7 +81,7 @@ jobs:
     with:
       # The Studio runners answer, so the build takes its hosted fallback while
       # the Studio is offline (docs tools/studio-runners).
-      studio_mac: ${{ needs.studio.outputs.mac }}
+      studio_arc: ${{ needs.studio.outputs.arc }}
       studio_build: ${{ needs.studio.outputs.build }}
       board: x86-64
       target: x86
