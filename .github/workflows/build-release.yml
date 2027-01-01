@@ -27,7 +27,7 @@ jobs:
     name: Check the full 8-board build passed
     # PRs build only the boards they affect; the scheduled full build covers
     # every board. Release only a commit that build has passed on.
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ghostnet-linux-arm64
     timeout-minutes: 10
     permissions:
       actions: read

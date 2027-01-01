@@ -30,9 +30,7 @@ concurrency:
 jobs:
   decide:
     name: Check whether 24.10 needs a full build
-    # Trusted events only (schedule, workflow_dispatch), so the Mac runners
-    # are safe here; gh is installed on them.
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ghostnet-linux-arm64
     timeout-minutes: 10
     permissions:
       actions: write
@@ -144,7 +142,7 @@ jobs:
     name: Report the full build result
     needs: [decide, build]
     if: always() && needs.decide.outputs.run == 'true'
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ghostnet-linux-arm64
     timeout-minutes: 10
     permissions:
       issues: write
