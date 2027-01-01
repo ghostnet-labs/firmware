@@ -104,7 +104,9 @@ jobs:
       - name: Determine base branch tag
         id: determine_base_branch
         run: |
-          BASE_BRANCH=main
+          # Our branches are OpenWrt 24.10 whatever they are called, so main's
+          # tools and compiler are never the right ones.
+          BASE_BRANCH=openwrt-24.10
           if [ -n "${{ github.base_ref }}" ]; then
             if echo "${{ github.base_ref }}" | grep -q -E '^openwrt-[0-9][0-9]\.[0-9][0-9]$'; then
               BASE_BRANCH="${{ github.base_ref }}"
@@ -125,7 +127,7 @@ jobs:
           echo "base_branch=$BASE_BRANCH" >> $GITHUB_OUTPUT
 
       # Per branch tools container tag
-      # By default stick to latest
+      # By default stick to 24.10
       # For official test targetting openwrt stable branch
       # Get the branch or parse the tag and push dedicated tools containers
       # For local test to use the correct container for stable release testing
@@ -139,7 +141,9 @@ jobs:
           CONTAINER_TAG=${{ env.CONTAINER_TAG }}
 
           if [ "$CONTAINER_NAME" = "toolchain" ]; then
-            GHCR_TOKEN=$(echo ${{ secrets.GITHUB_TOKEN }} | base64)
+            # A public token: base64 breaks GitHub's own, long one into lines, and
+            # with that header no container was ever found.
+            GHCR_TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:${{ steps.lower_owner.outputs.owner_lc }}/${{ inputs.container_name }}:pull" | grep -o '"token":"[^"]*' | cut -d '"' -f 4)
             GHCR_HEADER="Authorization: Bearer ${GHCR_TOKEN}"
             GHCR_MANIFEST_LINK=https://ghcr.io/v2/${{ steps.lower_owner.outputs.owner_lc }}/${{ inputs.container_name }}/manifests/${{ inputs.target }}-${{ inputs.subtarget }}-"$CONTAINER_TAG"
             # Check if container exist
@@ -330,7 +334,9 @@ jobs:
         if: inputs.build_toolchain == false
         working-directory: openwrt
         run: |
-          TOOLCHAIN_PATH=snapshots
+          # The release this tree is (include/version.mk). Unlike snapshots, its
+          # files are never replaced while they are being downloaded.
+          TOOLCHAIN_PATH=releases/24.10.8
 
           if [ -n "${{ github.base_ref }}" ]; then
             if echo "${{ github.base_ref }}" | grep -q -E '^openwrt-[0-9][0-9]\.[0-9][0-9]$'; then
@@ -377,9 +383,9 @@ jobs:
           n=0
           until curl -fsSL --connect-timeout 30 -C - -o "$SUMS_LOCAL" ${{ env.SUMS_FILE }}; do
             n=$((n + 1))
-            [ "$n" -lt 8 ] || exit 1
-            echo "Retrying sha256sums download ($n/7)"
-            sleep $((n * 10))
+            [ "$n" -lt 40 ] || exit 1
+            echo "Retrying sha256sums download ($n/39)"
+            sleep 10
           done
 
           if grep -qP ".*openwrt-toolchain.*tar.(xz|zst)" "$SUMS_LOCAL"; then
@@ -410,9 +416,9 @@ jobs:
             n=0
             until curl -fsSL --connect-timeout 30 -C - -o "$SUMS_LOCAL" ${{ env.SUMS_FILE }}; do
               n=$((n + 1))
-              [ "$n" -lt 8 ] || exit 1
-              echo "Retrying sha256sums download ($n/7)"
-              sleep $((n * 10))
+              [ "$n" -lt 40 ] || exit 1
+              echo "Retrying sha256sums download ($n/39)"
+              sleep 10
             done
           fi
 
@@ -497,9 +503,9 @@ jobs:
         shell: su buildbot -c "sh -e {0}"
         working-directory: openwrt
         run: |
-          wget --tries=10 --continue --retry-connrefused --retry-on-http-error=500,502,503,504 --waitretry=10 --timeout=60 https://downloads.cdn.openwrt.org/${{ env.TOOLCHAIN_PATH }}/targets/${{ inputs.target }}/${{ inputs.subtarget }}/${{ env.TOOLCHAIN_FILE }}
-          wget --tries=10 --continue --retry-connrefused --retry-on-http-error=500,502,503,504 --waitretry=10 --timeout=60 https://downloads.cdn.openwrt.org/${{ env.TOOLCHAIN_PATH }}/targets/${{ inputs.target }}/${{ inputs.subtarget }}/sha256sums.asc
-          wget --tries=10 --continue --retry-connrefused --retry-on-http-error=500,502,503,504 --waitretry=10 --timeout=60 https://downloads.cdn.openwrt.org/${{ env.TOOLCHAIN_PATH }}/targets/${{ inputs.target }}/${{ inputs.subtarget }}/sha256sums
+          wget --tries=40 --continue --retry-connrefused --retry-on-http-error=500,502,503,504 --waitretry=10 --timeout=60 https://downloads.cdn.openwrt.org/${{ env.TOOLCHAIN_PATH }}/targets/${{ inputs.target }}/${{ inputs.subtarget }}/${{ env.TOOLCHAIN_FILE }}
+          wget --tries=40 --continue --retry-connrefused --retry-on-http-error=500,502,503,504 --waitretry=10 --timeout=60 https://downloads.cdn.openwrt.org/${{ env.TOOLCHAIN_PATH }}/targets/${{ inputs.target }}/${{ inputs.subtarget }}/sha256sums.asc
+          wget --tries=40 --continue --retry-connrefused --retry-on-http-error=500,502,503,504 --waitretry=10 --timeout=60 https://downloads.cdn.openwrt.org/${{ env.TOOLCHAIN_PATH }}/targets/${{ inputs.target }}/${{ inputs.subtarget }}/sha256sums
           gpg --with-fingerprint --verify sha256sums.asc
           sha256sum --check --ignore-missing sha256sums
           tar -xf ${{ env.TOOLCHAIN_FILE }}
@@ -510,9 +516,9 @@ jobs:
         shell: su buildbot -c "sh -e {0}"
         working-directory: openwrt
         run: |
-          wget --tries=10 --continue --retry-connrefused --retry-on-http-error=500,502,503,504 --waitretry=10 --timeout=60 https://downloads.cdn.openwrt.org/${{ env.TOOLCHAIN_PATH }}/targets/${{ inputs.target }}/${{ inputs.subtarget }}/${{ env.LLVM_FILE }}
-          wget --tries=10 --continue --retry-connrefused --retry-on-http-error=500,502,503,504 --waitretry=10 --timeout=60 https://downloads.cdn.openwrt.org/${{ env.TOOLCHAIN_PATH }}/targets/${{ inputs.target }}/${{ inputs.subtarget }}/sha256sums.asc
-          wget --tries=10 --continue --retry-connrefused --retry-on-http-error=500,502,503,504 --waitretry=10 --timeout=60 https://downloads.cdn.openwrt.org/${{ env.TOOLCHAIN_PATH }}/targets/${{ inputs.target }}/${{ inputs.subtarget }}/sha256sums
+          wget --tries=40 --continue --retry-connrefused --retry-on-http-error=500,502,503,504 --waitretry=10 --timeout=60 https://downloads.cdn.openwrt.org/${{ env.TOOLCHAIN_PATH }}/targets/${{ inputs.target }}/${{ inputs.subtarget }}/${{ env.LLVM_FILE }}
+          wget --tries=40 --continue --retry-connrefused --retry-on-http-error=500,502,503,504 --waitretry=10 --timeout=60 https://downloads.cdn.openwrt.org/${{ env.TOOLCHAIN_PATH }}/targets/${{ inputs.target }}/${{ inputs.subtarget }}/sha256sums.asc
+          wget --tries=40 --continue --retry-connrefused --retry-on-http-error=500,502,503,504 --waitretry=10 --timeout=60 https://downloads.cdn.openwrt.org/${{ env.TOOLCHAIN_PATH }}/targets/${{ inputs.target }}/${{ inputs.subtarget }}/sha256sums
           gpg --with-fingerprint --verify sha256sums.asc
           sha256sum --check --ignore-missing sha256sums
           tar -xf ${{ env.LLVM_FILE }}

@@ -1,4 +1,4 @@
-src-git openmanet https://github.com/ghostnet-labs/packages.git^3af89079d28bca46e4e863b3b92ecd5ee9af1894
+src-git openmanet https://github.com/ghostnet-labs/packages.git^c49678765e4ab62401b46fc1290f2968d328f496
 src-git morse https://github.com/MorseMicro/morse-feed.git^fc332b01aa2df952e057efe73763de3ff71cb3b0
 src-git gateworks https://github.com/Gateworks/gw-openwrt-packages.git^d1d23cd0059fbee84e8d5087b47d93213d8be587
 src-git packages https://github.com/openwrt/packages.git^d2926aa69a0e68ad5c08bfec08f8d12f0291b36c
